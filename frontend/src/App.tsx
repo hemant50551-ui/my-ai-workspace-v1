@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 
-const API_BASE = 'http://127.0.0.1:8000';
+const API_BASE = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000'';
 
 export default function App() {
   const [activeTab, setActiveTab] = useState('overview');
@@ -133,7 +133,7 @@ export default function App() {
                   padding: '10px 14px',
                   borderRadius: '8px',
                   border: 'none',
-                  cursor: 'pointer',
+                  cursor: 'pointer', display: 'flex', justifyContent: 'space-between', alignItems: 'center',
                   backgroundColor: activeTab === item.id ? '#4f46e5' : 'transparent',
                   color: activeTab === item.id ? '#fff' : '#cbd5e1',
                   fontWeight: activeTab === item.id ? '600' : '400',
@@ -261,7 +261,7 @@ export default function App() {
                 onClick={() => setTasks(tasks.map((item) => (item.id === t.id ? { ...item, done: !item.done } : item)))}
                 style={{ padding: '12px', backgroundColor: '#111827', border: '1px solid #1f2937', borderRadius: '8px', marginBottom: '8px', cursor: 'pointer', textDecoration: t.done ? 'line-through' : 'none', color: t.done ? '#6b7280' : '#f8fafc' }}
               >
-                {t.done ? '✅ ' : '⬜ '} {t.title}
+                <span>{t.done ? '✅ ' : '⬜ '} {t.title}</span><button onClick={(e)=>{e.stopPropagation();setTasks(tasks.filter((item)=>item.id!==t.id));}} style={{backgroundColor:"#ef4444",color:"white",border:"none",borderRadius:"6px",padding:"4px 10px",cursor:"pointer",fontSize:"12px"}}>Delete</button>
               </div>
             ))}
           </div>
