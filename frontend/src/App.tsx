@@ -230,21 +230,8 @@ export default function App() {
           <div>
             <h1 style={{ fontSize: '26px', fontWeight: 'bold', marginBottom: '8px' }}>Welcome back, {userName || 'User'}</h1>
             <p style={{ color: '#9ca3af', marginBottom: '24px' }}>Your personal AI command center is ready for smart workflows, coding, and productivity.</p>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '16px', marginBottom: '24px' }}>
-              <div style={{ backgroundColor: '#111827', padding: '20px', borderRadius: '12px', border: '1px solid #1f2937' }}>
-                <div style={{ fontSize: '12px', color: '#9ca3af' }}>ACTIVE MODULES</div>
-                <div style={{ fontSize: '28px', fontWeight: 'bold', marginTop: '6px' }}>6</div>
-              </div>
-              <div style={{ backgroundColor: '#111827', padding: '20px', borderRadius: '12px', border: '1px solid #1f2937' }}>
-                <div style={{ fontSize: '12px', color: '#9ca3af' }}>PENDING TASKS</div>
-                <div style={{ fontSize: '28px', fontWeight: 'bold', marginTop: '6px' }}>{tasks.filter((t) => !t.done).length}</div>
-              </div>
-              <div style={{ backgroundColor: '#111827', padding: '20px', borderRadius: '12px', border: '1px solid #1f2937' }}>
-                <div style={{ fontSize: '12px', color: '#9ca3af' }}>PROJECT STATUS</div>
-                <div style={{ fontSize: '24px', fontWeight: 'bold', color: '#34d399', marginTop: '6px' }}>App Ready</div>
-              </div>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '16px', marginBottom: '24px' }}>{[{id:'chat',title:'AI Assistant',desc:'Chat, brainstorm, and solve complex queries instantly.'},{id:'pdf',title:'PDF Intelligence',desc:'Upload documents to summarize and extract key insights.'},{id:'study',title:'Study Manager',desc:'Organize notes, topics, and daily learning goals.'},{id:'code',title:'Code Assistant',desc:'Write, debug, and optimize code across languages.'},{id:'analytics',title:'Data Analytics',desc:'Upload datasets and visualize trends automatically.'}].map((tool)=>(<div key={tool.id} onClick={()=>setActiveTab(tool.id)} style={{backgroundColor:'#111827',padding:'20px',borderRadius:'12px',border:'1px solid #1f2937',cursor:'pointer'}}><div style={{fontSize:'16px',fontWeight:'bold',color:'#818cf8',marginBottom:'8px'}}>{tool.title}</div><div style={{fontSize:'13px',color:'#9ca3af',lineHeight:'1.5'}}>{tool.desc}</div></div>))}</div>
             </div>
-          </div>
         )}
 
         {activeTab === 'chat' && (
