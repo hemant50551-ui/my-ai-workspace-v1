@@ -112,7 +112,7 @@ async def analyze_csv(file: UploadFile = File(...)):
                 "missing": missing,
                 "mean": mean_val,
                 "min": round(min(nums), 2),
-                "max": round(max(nums), 2)
+                "max": round(max(nums), 2), "sum": round(sum(nums), 2)
             })
             if len(chart_data) < 8:
                 chart_data.append({"label": col[:15], "value": mean_val})
@@ -152,5 +152,5 @@ async def analyze_csv(file: UploadFile = File(...)):
         "stats": stats,
         "chart_data": chart_data,
         "ai_insight": ai_insight,
-        "sample": reader[:5], "dataset_context": f"File: {file.filename}, Rows: {len(reader)}, Columns: {columns}, Stats: {stats}, Sample: {reader[:8]}"
+        "sample": reader[:5], "dataset_context": f"File: {file.filename}, Rows: {len(reader)}, Columns: {columns}, Stats: {stats}, All_Rows: {reader[:100]}"
     }

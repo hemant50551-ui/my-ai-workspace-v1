@@ -35,7 +35,7 @@ export default function App() {
   const [csvQ, setCsvQ] = useState('');
   const [csvAns, setCsvAns] = useState('');
   const [csvAsking, setCsvAsking] = useState(false);
-  const askCsv = async (qText: string) => { if (!qText.trim() || !csvResult) return; setCsvAsking(true); setCsvQ(qText); try { const r = await fetch('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: 'You are a Data Scientist analyzing this uploaded CSV dataset. Context: ' + (csvResult.dataset_context || JSON.stringify(csvResult.stats)) + '\n\nUser Request: ' + qText, mode: 'analytics' }) }); const d = await r.json(); setCsvAns(d.reply || 'No response'); } catch { setCsvAns('Error querying dataset.'); } setCsvAsking(false); };
+  const askCsv = async (qText: string) => { if (!qText.trim() || !csvResult) return; setCsvAsking(true); setCsvQ(qText); try { const r = await fetch(`${API_BASE}/api/chat`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: 'You are a Data Scientist analyzing this uploaded CSV dataset. Context: ' + (csvResult.dataset_context || JSON.stringify(csvResult.stats)) + '\n\nUser Request: ' + qText, mode: 'analytics' }) }); const d = await r.json(); setCsvAns(d.reply || 'No response'); } catch { setCsvAns('Error querying dataset.'); } setCsvAsking(false); };
   const [csvResult, setCsvResult] = useState<any>(null);
   const [csvLoading, setCsvLoading] = useState(false);
 
