@@ -15,7 +15,7 @@ export default function App() {
     return [
       {
         sender: 'ai',
-        text: `Hello ${savedName}! Main aapka AI Workspace Assistant hoon. Ab main Gemini AI aur Python FastAPI backend se connected hoon!`,
+        text: `Hello ${savedName}! I am your AI Workspace Assistant. How can I help you today?`,
       },
     ];
   });
@@ -58,7 +58,7 @@ export default function App() {
     setMessages([
       {
         sender: 'ai',
-        text: `Hello ${trimmed}! Main aapka AI Workspace Assistant hoon. Ab main Gemini AI aur Python FastAPI backend se connected hoon!`,
+        text: `Hello ${trimmed}! I am your AI Workspace Assistant. How can I help you today?`,
       },
     ]);
   };
@@ -156,7 +156,7 @@ export default function App() {
         <div style={{ backgroundColor: '#111827', border: '1px solid #374151', borderRadius: '14px', padding: '28px', width: '100%', maxWidth: '400px', textAlign: 'center' }}>
             <div style={{ fontSize: '32px', marginBottom: '8px' }}>🚀</div>
             <h2 style={{ fontSize: '20px', fontWeight: 'bold', color: '#f8fafc', marginBottom: '6px' }}>Welcome to AI Workspace</h2>
-            <p style={{ fontSize: '13px', color: '#9ca3af', marginBottom: '18px' }}>Apna naam likhein taaki aapka personal AI workspace set ho sake:</p>
+            <p style={{ fontSize: '13px', color: '#9ca3af', marginBottom: '18px' }}>Enter your name to personalize your AI workspace:</p>
             <input
               type="text"
               value={nameInput}
@@ -255,14 +255,14 @@ export default function App() {
                   {m.text}
                 </div>
               ))}
-              {chatLoading && <div style={{ color: '#9ca3af', fontSize: '14px' }}>Gemini AI jawab likh raha hai...</div>}
+              {chatLoading && <div style={{ color: '#9ca3af', fontSize: '14px' }}>Gemini AI is thinking...</div>}
             </div>
             <div style={{ display: 'flex', gap: '8px' }}>
               <input
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && sendMessage()}
-                placeholder="Apna sawaal likhein..."
+                placeholder="Ask anything..."
                 style={{ flex: 1, padding: '12px', borderRadius: '8px', border: '1px solid #374151', backgroundColor: '#111827', color: '#fff' }}
               />
               <button onClick={sendMessage} style={{ padding: '12px 20px', borderRadius: '8px', border: 'none', backgroundColor: '#4f46e5', color: '#fff', fontWeight: '600', cursor: 'pointer' }}>
@@ -275,9 +275,9 @@ export default function App() {
         {activeTab === 'pdf' && (
           <div style={{ maxWidth: '800px' }}>
             <h2 style={{ fontSize: '22px', fontWeight: 'bold', marginBottom: '12px' }}>PDF Intelligence</h2>
-            <p style={{ color: '#9ca3af', marginBottom: '16px' }}>Koi bhi PDF file upload karein—Gemini AI uske key points aur summary nikalega.</p>
+            <p style={{ color: '#9ca3af', marginBottom: '16px' }}>Upload any PDF document to extract key points and an instant summary.</p>
             <input type="file" accept=".pdf" onChange={handlePdfUpload} style={{ marginBottom: '20px' }} />
-            {pdfLoading && <p style={{ color: '#818cf8' }}>PDF process aur summarize ho rahi hai...</p>}
+            {pdfLoading && <p style={{ color: '#818cf8' }}>Processing and summarizing PDF...</p>}
             {pdfResult && (
               <div style={{ backgroundColor: '#111827', border: '1px solid #1f2937', borderRadius: '12px', padding: '20px' }}>
                 <p><strong>File:</strong> {pdfResult.filename} | <strong>Total Pages:</strong> {pdfResult.pages}</p>
@@ -302,7 +302,7 @@ export default function App() {
                     setNewTask('');
                   }
                 }}
-                placeholder="Naya study task likhein..."
+                placeholder="Add a new study task..."
                 style={{ flex: 1, padding: '10px', borderRadius: '8px', border: '1px solid #374151', backgroundColor: '#111827', color: '#fff' }}
               />
               <button
@@ -344,7 +344,7 @@ export default function App() {
               rows={7}
               value={codeInput}
               onChange={(e) => setCodeInput(e.target.value)}
-              placeholder="Apna Python, C++, ya SQL code yahan paste karein..."
+              placeholder="Paste your Python, C++, or SQL code here..."
               style={{ width: '100%', boxSizing: 'border-box', padding: '12px', borderRadius: '8px', border: '1px solid #374151', backgroundColor: '#111827', color: '#fff', fontFamily: 'monospace', marginBottom: '12px' }}
             />
             <button onClick={analyzeCode} style={{ padding: '10px 20px', borderRadius: '8px', border: 'none', backgroundColor: '#4f46e5', color: '#fff', fontWeight: '600', cursor: 'pointer' }}>
@@ -363,7 +363,7 @@ export default function App() {
             <h2 style={{ fontSize: '22px', fontWeight: 'bold', marginBottom: '12px' }}>Data Analytics & AI Insights</h2>
             <p style={{ color: '#9ca3af', marginBottom: '16px' }}>Koi bhi `.csv` dataset upload karein—automatic summary statistics, visual chart, aur Gemini AI insights dekhein.</p>
             <input type="file" accept=".csv" onChange={handleCsvUpload} style={{ marginBottom: '20px' }} />
-            {csvLoading && <p style={{ color: '#818cf8' }}>Dataset analyze ho raha hai...</p>}
+            {csvLoading && <p style={{ color: '#818cf8' }}>Analyzing dataset...</p>}
 
             {csvResult && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>

@@ -41,7 +41,7 @@ def chat_endpoint(req: ChatRequest):
     if req.mode == "code":
         prompt = f"You are an expert coding assistant for Python, C++, SQL, and Web Dev. Analyze, debug, and explain this code clearly:\n\n{text}"
     else:
-        prompt = f"You are a helpful AI Workspace Assistant for Hemant. Answer clearly and concisely:\n\n{text}"
+        prompt = f"You are a helpful AI Workspace Assistant Respond in clear, professional English by default. If the user writes in Hinglish (Hindi-English mix), reply naturally in Hinglish matching their language:\n\n{text}"
 
     try:
         response = client.models.generate_content(
