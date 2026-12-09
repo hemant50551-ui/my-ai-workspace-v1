@@ -226,6 +226,16 @@ export default function App() {
             </button>
           </div>
           <div style={{ fontSize: '12px', color: '#34d399', marginTop: '4px' }}>● Gemini AI Connected</div><details style={{marginTop:'12px',backgroundColor:'#111827',borderRadius:'10px',border:'1px solid #374151',padding:'9px 12px',cursor:'pointer'}}><summary style={{fontSize:'12px',fontWeight:'600',color:'#818cf8',display:'flex',alignItems:'center',justifyContent:'space-between'}}><span>⬇️ Download Apps</span><span style={{fontSize:'10px',color:'#9ca3af'}}>▼</span></summary><div style={{marginTop:'10px',display:'flex',flexDirection:'column',gap:'7px'}}><a href="https://drive.google.com/uc?export=download&id=1BJR2viKvqTB_iNdm_mi_YpwDvqGd7leq" target="_blank" rel="noreferrer" style={{display:'block',textAlign:'center',padding:'8px 10px',borderRadius:'7px',backgroundColor:'#4f46e5',color:'#ffffff',textDecoration:'none',fontSize:'12px',fontWeight:'600'}}>🪟 Windows (.exe)</a><a href="https://drive.google.com/uc?export=download&id=12xN0W3XbSLhWH5DgMPWmNHQvFk_z28FX" target="_blank" rel="noreferrer" style={{display:'block',textAlign:'center',padding:'8px 10px',borderRadius:'7px',backgroundColor:'#1f2937',color:'#f3f4f6',textDecoration:'none',fontSize:'12px',fontWeight:'600',border:'1px solid #374151'}}>📱 Android (.apk)</a></div></details>
+<details style={{marginTop:'8px',backgroundColor:'#111827',borderRadius:'10px',border:'1px solid #374151',padding:'9px 12px',cursor:'pointer'}}>
+  <summary style={{fontSize:'12px',fontWeight:'600',color:'#818cf8',display:'flex',alignItems:'center',justifyContent:'space-between'}}>
+    <span>System Architecture</span><span style={{fontSize:'10px',color:'#9ca3af'}}>▾</span>
+  </summary>
+  <div style={{marginTop:'8px',display:'flex',flexDirection:'column',gap:'5px',fontSize:'11px',color:'#cbd5e1',lineHeight:'1.4'}}>
+    <div style={{padding:'5px 8px',backgroundColor:'#1e293b',borderRadius:'6px',border:'1px solid #334155'}}>1. React + TS UI (Vercel)</div>
+    <div style={{padding:'5px 8px',backgroundColor:'#1e293b',borderRadius:'6px',border:'1px solid #334155'}}>2. Python FastAPI (Render)</div>
+    <div style={{padding:'5px 8px',backgroundColor:'#1e293b',borderRadius:'6px',border:'1px solid #334155'}}>3. Stats Engine + Gemini OCR</div>
+  </div>
+</details>
         </div>
       </aside>
 
@@ -239,20 +249,7 @@ export default function App() {
             </div>
         )}
 
-        {activeTab === 'overview' && (
-  <div style={{maxWidth:'920px',marginTop:'24px',backgroundColor:'#111827',border:'1px solid #1f2937',borderRadius:'12px',padding:'20px'}}>
-    <h3 style={{fontSize:'16px',fontWeight:'bold',color:'#818cf8',marginBottom:'12px'}}>System Architecture & Processing Pipeline</h3>
-    <div style={{display:'flex',flexWrap:'wrap',gap:'10px',alignItems:'center',fontSize:'13px'}}>
-      <span style={{padding:'8px 12px',backgroundColor:'#1e293b',borderRadius:'8px',border:'1px solid #334155'}}>1. React + TypeScript UI (Vercel)</span>
-      <span style={{color:'#818cf8'}}>→</span>
-      <span style={{padding:'8px 12px',backgroundColor:'#1e293b',borderRadius:'8px',border:'1px solid #334155'}}>2. Python FastAPI REST Server (Render)</span>
-      <span style={{color:'#818cf8'}}>→</span>
-      <span style={{padding:'8px 12px',backgroundColor:'#1e293b',borderRadius:'8px',border:'1px solid #334155'}}>3. Statistical Engine + Gemini Vision OCR</span>
-    </div>
-    <p style={{marginTop:'12px',fontSize:'12.5px',color:'#9ca3af',lineHeight:'1.5'}}>Hybrid pipeline: Deterministic Python math computes exact CSV column metrics while pypdf + Gemini Vision OCR extracts digital and scanned multi-page PDFs with strict language mirroring.</p>
-  </div>
-)}
-      {activeTab === 'chat' && (
+        {activeTab === 'chat' && (
           <div style={{ maxWidth: '800px' }}>
             <h2 style={{ fontSize: '22px', fontWeight: 'bold', marginBottom: '16px' }}>AI Assistant (Gemini Live)</h2>
             <div style={{ backgroundColor: '#111827', border: '1px solid #1f2937', borderRadius: '12px', padding: '16px', height: '420px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '12px', marginBottom: '12px' }}>
