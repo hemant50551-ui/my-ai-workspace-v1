@@ -58,7 +58,7 @@ async def upload_pdf(file: UploadFile = File(...)):
     reader = PdfReader(io.BytesIO(contents))
     num_pages = len(reader.pages)
     extracted_text = ""
-    for page in reader.pages[:5]:
+    for page in reader.pages[:25]:
         extracted_text += (page.extract_text() or "") + "\n"
 
     if not extracted_text.strip():
@@ -69,7 +69,7 @@ async def upload_pdf(file: UploadFile = File(...)):
         }
 
     try:
-        prompt = f"Summarize the following PDF text in clear bullet points and highlight key takeaways:\n\n{extracted_text[:6000]}"
+        prompt = f"Provide a comprehensive, well-structured, and detailed explanation of this PDF document. Organize your response clearly with:\n1. Document Overview and Core Purpose\n2. Detailed Section-by-Section Explanation (cover all main topics, definitions, and processes in depth)\n3. Key Takeaways and Actionable Points\n\nPDF Content:\n{extracted_text[:24000]}"
         response = client.models.generate_content(
             model=MODEL_ID,
             contents=prompt,
