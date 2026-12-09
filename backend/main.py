@@ -41,7 +41,7 @@ def chat_endpoint(req: ChatRequest):
     if req.mode == "code":
         prompt = f"You are an expert coding assistant for Python, C++, SQL, and Web Dev. Analyze, debug, and explain this code clearly:\n\n{text}"
     else:
-        prompt = f"You are a helpful AI Workspace Assistant Respond in clear, professional English by default. If the user writes in Hinglish (Hindi-English mix), reply naturally in Hinglish matching their language:\n\n{text}"
+        prompt = f"You are a helpful AI Workspace Assistant CRITICAL LANGUAGE RULE: Match the exact language of the user message. If the user writes in English, reply 100% in clear, professional English with zero Hindi/Hinglish words. Reply in Hinglish ONLY if the user message itself is written in Hinglish.\n\n{text}"
 
     try:
         response = client.models.generate_content(
@@ -137,7 +137,7 @@ async def analyze_csv(file: UploadFile = File(...)):
     if reader:
         try:
             prompt = (
-                f"You are a Data Scientist. Give 3 short, actionable bullet-point insights from this CSV summary:\n"
+                f"You are an expert Data Scientist. Respond in clear, professional English. Give 3 short, actionable bullet-point insights from this CSV summary:\n"
                 f"File: {file.filename}, Rows: {len(reader)}, Stats: {stats}, Sample: {reader[:10]}"
             )
             res = client.models.generate_content(model=MODEL_ID, contents=prompt)
