@@ -137,7 +137,7 @@ async def analyze_csv(file: UploadFile = File(...)):
         try:
             prompt = (
                 f"You are a Data Scientist. Give 3 short, actionable bullet-point insights from this CSV summary:\n"
-                f"File: {file.filename}, Rows: {len(reader)}, Stats: {stats}, Sample: {reader[:3]}"
+                f"File: {file.filename}, Rows: {len(reader)}, Stats: {stats}, Sample: {reader[:10]}"
             )
             res = client.models.generate_content(model=MODEL_ID, contents=prompt)
             ai_insight = res.text
@@ -152,5 +152,5 @@ async def analyze_csv(file: UploadFile = File(...)):
         "stats": stats,
         "chart_data": chart_data,
         "ai_insight": ai_insight,
-        "sample": reader[:5]
+        "sample": reader[:5], "dataset_context": f"File: {file.filename}, Rows: {len(reader)}, Columns: {columns}, Stats: {stats}, Sample: {reader[:8]}"
     }

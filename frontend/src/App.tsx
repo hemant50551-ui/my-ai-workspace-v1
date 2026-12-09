@@ -32,6 +32,10 @@ export default function App() {
   const [codeLoading, setCodeLoading] = useState(false);
 
   // Data Analytics state
+  const [csvQ, setCsvQ] = useState('');
+  const [csvAns, setCsvAns] = useState('');
+  const [csvAsking, setCsvAsking] = useState(false);
+  const askCsv = async (qText: string) => { if (!qText.trim() || !csvResult) return; setCsvAsking(true); setCsvQ(qText); try { const r = await fetch('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: 'You are a Data Scientist analyzing this uploaded CSV dataset. Context: ' + (csvResult.dataset_context || JSON.stringify(csvResult.stats)) + '\n\nUser Request: ' + qText, mode: 'analytics' }) }); const d = await r.json(); setCsvAns(d.reply || 'No response'); } catch { setCsvAns('Error querying dataset.'); } setCsvAsking(false); };
   const [csvResult, setCsvResult] = useState<any>(null);
   const [csvLoading, setCsvLoading] = useState(false);
 
@@ -373,6 +377,7 @@ export default function App() {
                   <div><span style={{ color: '#9ca3af', fontSize: '12px' }}>COLUMNS</span><div style={{ fontWeight: 'bold', color: '#818cf8' }}>{csvResult.columns}</div></div>
                 </div>
 
+                <div style={{ backgroundColor: '#111827', border: '1px solid #374151', borderRadius: '12px', padding: '20px' }}><h3 style={{ fontSize: '16px', fontWeight: 'bold', color: '#34d399', marginBottom: '10px' }}>💬 Ask AI About Your Dataset</h3><div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginBottom: '12px' }}>{['Find key trends & outliers', 'Suggest best ML model for this data', 'Write Python Pandas analysis code'].map((chip) => (<button key={chip} onClick={() => askCsv(chip)} style={{ padding: '6px 12px', borderRadius: '8px', backgroundColor: '#1f2937', color: '#e5e7eb', border: '1px solid #374151', fontSize: '12px', cursor: 'pointer' }}>{chip}</button>))}</div><div style={{ display: 'flex', gap: '10px' }}><input type="text" value={csvQ} onChange={(e) => setCsvQ(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && askCsv(csvQ)} placeholder="Ask a specific question about columns, correlations, or trends..." style={{ flex: 1, padding: '10px 14px', borderRadius: '8px', backgroundColor: '#0f172a', border: '1px solid #374151', color: '#f3f4f6', fontSize: '13px' }} /><button onClick={() => askCsv(csvQ)} disabled={csvAsking} style={{ padding: '10px 18px', borderRadius: '8px', backgroundColor: '#4f46e5', color: '#ffffff', border: 'none', fontWeight: '600', fontSize: '13px', cursor: 'pointer' }}>{csvAsking ? 'Analyzing...' : 'Ask AI'}</button></div>{csvAns && (<div style={{ marginTop: '14px', padding: '14px', borderRadius: '8px', backgroundColor: '#0f172a', border: '1px solid #1e293b', whiteSpace: 'pre-wrap', lineHeight: '1.6', fontSize: '13.5px', color: '#e2e8f0' }}>{csvAns}</div>)}</div>
                 {csvResult.ai_insight && (
                   <div style={{ backgroundColor: '#111827', border: '1px solid #312e81', borderRadius: '12px', padding: '20px' }}>
                     <h3 style={{ fontSize: '16px', fontWeight: 'bold', color: '#818cf8', marginBottom: '10px' }}>✨ Gemini AI Dataset Insights</h3>
