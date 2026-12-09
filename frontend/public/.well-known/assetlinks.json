@@ -3,6 +3,6 @@
       "target": {
         "namespace": "android_app",
         "package_name": "app.vercel.my_ai_workspace_v1.twa",
-        "sha256_cert_fingerprints": ["75:C7:38:24:7D:34:EA:4F:B2:CA:0B:02:7B:8E:B8:28:63:0E:06:AE:E0:66:F4:44:D0:70:FE:F9:12:91:77:71"]
+        "sha256_cert_fingerprints": ["B6:5F:D2:68:7E:C8:58:24:EC:78:E6:83:76:58:47:6B:C3:05:54:30:A2:06:B8:62:DB:6F:69:E6:D5:41:50:6C"]
       }
     }]
