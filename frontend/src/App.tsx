@@ -23,6 +23,7 @@ export default function App() {
   const [chatLoading, setChatLoading] = useState(false);
 
   // PDF state
+  const [copiedKey, setCopiedKey] = useState(""); const copyText = (k: string, txt: string) => { navigator.clipboard.writeText(txt); setCopiedKey(k); setTimeout(() => setCopiedKey(""), 1800); };
   const [pdfResult, setPdfResult] = useState<any>(null);
   const [pdfLoading, setPdfLoading] = useState(false);
 
@@ -238,7 +239,20 @@ export default function App() {
             </div>
         )}
 
-        {activeTab === 'chat' && (
+        {activeTab === 'overview' && (
+  <div style={{maxWidth:'920px',marginTop:'24px',backgroundColor:'#111827',border:'1px solid #1f2937',borderRadius:'12px',padding:'20px'}}>
+    <h3 style={{fontSize:'16px',fontWeight:'bold',color:'#818cf8',marginBottom:'12px'}}>System Architecture & Processing Pipeline</h3>
+    <div style={{display:'flex',flexWrap:'wrap',gap:'10px',alignItems:'center',fontSize:'13px'}}>
+      <span style={{padding:'8px 12px',backgroundColor:'#1e293b',borderRadius:'8px',border:'1px solid #334155'}}>1. React + TypeScript UI (Vercel)</span>
+      <span style={{color:'#818cf8'}}>→</span>
+      <span style={{padding:'8px 12px',backgroundColor:'#1e293b',borderRadius:'8px',border:'1px solid #334155'}}>2. Python FastAPI REST Server (Render)</span>
+      <span style={{color:'#818cf8'}}>→</span>
+      <span style={{padding:'8px 12px',backgroundColor:'#1e293b',borderRadius:'8px',border:'1px solid #334155'}}>3. Statistical Engine + Gemini Vision OCR</span>
+    </div>
+    <p style={{marginTop:'12px',fontSize:'12.5px',color:'#9ca3af',lineHeight:'1.5'}}>Hybrid pipeline: Deterministic Python math computes exact CSV column metrics while pypdf + Gemini Vision OCR extracts digital and scanned multi-page PDFs with strict language mirroring.</p>
+  </div>
+)}
+      {activeTab === 'chat' && (
           <div style={{ maxWidth: '800px' }}>
             <h2 style={{ fontSize: '22px', fontWeight: 'bold', marginBottom: '16px' }}>AI Assistant (Gemini Live)</h2>
             <div style={{ backgroundColor: '#111827', border: '1px solid #1f2937', borderRadius: '12px', padding: '16px', height: '420px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '12px', marginBottom: '12px' }}>
@@ -286,7 +300,7 @@ export default function App() {
               <div style={{ backgroundColor: '#111827', border: '1px solid #1f2937', borderRadius: '12px', padding: '20px' }}>
                 <p><strong>File:</strong> {pdfResult.filename} | <strong>Total Pages:</strong> {pdfResult.pages}</p>
                 <div style={{ marginTop: '12px', padding: '14px', backgroundColor: '#0b0f19', borderRadius: '8px', whiteSpace: 'pre-wrap', lineHeight: '1.6', fontSize: '14px', color: '#cbd5e1' }}>
-                  {pdfResult.preview}
+                  <div style={{display:"flex",justifyContent:"flex-end",marginBottom:"8px"}}><button onClick={() => copyText("pdf", pdfResult.preview)} style={{padding:"4px 10px",fontSize:"12px",borderRadius:"6px",border:"1px solid #334155",backgroundColor:"#1e293b",color:"#e2e8f0",cursor:"pointer"}}>{copiedKey === "pdf" ? "Copied!" : "Copy Output"}</button></div>{pdfResult.preview}
                 </div>
               </div>
             )}
@@ -377,10 +391,10 @@ export default function App() {
                   <div><span style={{ color: '#9ca3af', fontSize: '12px' }}>COLUMNS</span><div style={{ fontWeight: 'bold', color: '#818cf8' }}>{csvResult.columns}</div></div>
                 </div>
 
-                <div style={{ backgroundColor: '#111827', border: '1px solid #374151', borderRadius: '12px', padding: '20px' }}><h3 style={{ fontSize: '16px', fontWeight: 'bold', color: '#34d399', marginBottom: '10px' }}>💬 Ask AI About Your Dataset</h3><div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginBottom: '12px' }}>{['Find key trends & outliers', 'Suggest best ML model for this data', 'Write Python Pandas analysis code'].map((chip) => (<button key={chip} onClick={() => askCsv(chip)} style={{ padding: '6px 12px', borderRadius: '8px', backgroundColor: '#1f2937', color: '#e5e7eb', border: '1px solid #374151', fontSize: '12px', cursor: 'pointer' }}>{chip}</button>))}</div><div style={{ display: 'flex', gap: '10px' }}><input type="text" value={csvQ} onChange={(e) => setCsvQ(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && askCsv(csvQ)} placeholder="Ask a specific question about columns, correlations, or trends..." style={{ flex: 1, padding: '10px 14px', borderRadius: '8px', backgroundColor: '#0f172a', border: '1px solid #374151', color: '#f3f4f6', fontSize: '13px' }} /><button onClick={() => askCsv(csvQ)} disabled={csvAsking} style={{ padding: '10px 18px', borderRadius: '8px', backgroundColor: '#4f46e5', color: '#ffffff', border: 'none', fontWeight: '600', fontSize: '13px', cursor: 'pointer' }}>{csvAsking ? 'Analyzing...' : 'Ask AI'}</button></div>{csvAns && (<div style={{ marginTop: '14px', padding: '14px', borderRadius: '8px', backgroundColor: '#0f172a', border: '1px solid #1e293b', whiteSpace: 'pre-wrap', lineHeight: '1.6', fontSize: '13.5px', color: '#e2e8f0' }}>{csvAns}</div>)}</div>
+                <div style={{ backgroundColor: '#111827', border: '1px solid #374151', borderRadius: '12px', padding: '20px' }}><h3 style={{ fontSize: '16px', fontWeight: 'bold', color: '#34d399', marginBottom: '10px' }}>💬 Ask AI About Your Dataset</h3><div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginBottom: '12px' }}>{['Find key trends & outliers', 'Suggest best ML model for this data', 'Write Python Pandas analysis code'].map((chip) => (<button key={chip} onClick={() => askCsv(chip)} style={{ padding: '6px 12px', borderRadius: '8px', backgroundColor: '#1f2937', color: '#e5e7eb', border: '1px solid #374151', fontSize: '12px', cursor: 'pointer' }}>{chip}</button>))}</div><div style={{ display: 'flex', gap: '10px' }}><input type="text" value={csvQ} onChange={(e) => setCsvQ(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && askCsv(csvQ)} placeholder="Ask a specific question about columns, correlations, or trends..." style={{ flex: 1, padding: '10px 14px', borderRadius: '8px', backgroundColor: '#0f172a', border: '1px solid #374151', color: '#f3f4f6', fontSize: '13px' }} /><button onClick={() => askCsv(csvQ)} disabled={csvAsking} style={{ padding: '10px 18px', borderRadius: '8px', backgroundColor: '#4f46e5', color: '#ffffff', border: 'none', fontWeight: '600', fontSize: '13px', cursor: 'pointer' }}>{csvAsking ? 'Analyzing...' : 'Ask AI'}</button></div>{csvAns && (<div style={{ marginTop: '14px', padding: '14px', borderRadius: '8px', backgroundColor: '#0f172a', border: '1px solid #1e293b', whiteSpace: 'pre-wrap', lineHeight: '1.6', fontSize: '13.5px', color: '#e2e8f0' }}><div style={{display:"flex",justifyContent:"flex-end",marginBottom:"8px"}}><button onClick={() => copyText("csvAns", csvAns)} style={{padding:"4px 10px",fontSize:"12px",borderRadius:"6px",border:"1px solid #334155",backgroundColor:"#1e293b",color:"#e2e8f0",cursor:"pointer"}}>{copiedKey === "csvAns" ? "Copied!" : "Copy Answer"}</button></div>{csvAns}</div>)}</div>
                 {csvResult.ai_insight && (
                   <div style={{ backgroundColor: '#111827', border: '1px solid #312e81', borderRadius: '12px', padding: '20px' }}>
-                    <h3 style={{ fontSize: '16px', fontWeight: 'bold', color: '#818cf8', marginBottom: '10px' }}>✨ Gemini AI Dataset Insights</h3>
+                    <h3 style={{ fontSize: '16px', fontWeight: 'bold', color: '#818cf8', marginBottom: '10px' }}>✨ Gemini AI Dataset Insights <button onClick={() => copyText("csvIns", csvResult.ai_insight)} style={{float:"right",padding:"4px 10px",fontSize:"12px",borderRadius:"6px",border:"1px solid #334155",backgroundColor:"#1e293b",color:"#e2e8f0",cursor:"pointer"}}>{copiedKey === "csvIns" ? "Copied!" : "Copy Insights"}</button></h3>
                     <div style={{ whiteSpace: 'pre-wrap', lineHeight: '1.6', fontSize: '14px', color: '#e2e8f0' }}>{csvResult.ai_insight}</div>
                   </div>
                 )}
