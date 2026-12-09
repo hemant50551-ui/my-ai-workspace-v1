@@ -1,14 +1,24 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000';
 
 export default function App() {
+  const [userName, setUserName] = useState<string>(() => localStorage.getItem('workspace_user_name') || '');
+  const [nameInput, setNameInput] = useState<string>('');
+  const [showNameModal, setShowNameModal] = useState<boolean>(() => !localStorage.getItem('workspace_user_name'));
+
   const [activeTab, setActiveTab] = useState('overview');
 
   // AI Chat state
-  const [messages, setMessages] = useState([
-    { sender: 'ai', text: 'Hello Hemant! Main aapka AI Workspace Assistant hoon. Ab main Gemini AI aur Python FastAPI backend se connected hoon!' }
-  ]);
+  const [messages, setMessages] = useState(() => {
+    const savedName = localStorage.getItem('workspace_user_name') || 'there';
+    return [
+      {
+        sender: 'ai',
+        text: `Hello ${savedName}! Main aapka AI Workspace Assistant hoon. Ab main Gemini AI aur Python FastAPI backend se connected hoon!`,
+      },
+    ];
+  });
   const [input, setInput] = useState('');
   const [chatLoading, setChatLoading] = useState(false);
 
@@ -30,9 +40,33 @@ export default function App() {
     { id: 1, title: 'Python FastAPI Backend Setup', done: true },
     { id: 2, title: 'Real Gemini AI API Integration', done: true },
     { id: 3, title: 'Data Analytics Charts & AI Insights', done: true },
-    { id: 4, title: 'Push Project to GitHub & Portfolio', done: false },
+    { id: 4, title: 'Multi-User Android APK Deployment', done: false },
   ]);
   const [newTask, setNewTask] = useState('');
+
+  useEffect(() => {
+    if (userName) {
+      localStorage.setItem('workspace_user_name', userName);
+    }
+  }, [userName]);
+
+  const handleSaveName = () => {
+    const trimmed = nameInput.trim();
+    if (!trimmed) return;
+    setUserName(trimmed);
+    setShowNameModal(false);
+    setMessages([
+      {
+        sender: 'ai',
+        text: `Hello ${trimmed}! Main aapka AI Workspace Assistant hoon. Ab main Gemini AI aur Python FastAPI backend se connected hoon!`,
+      },
+    ]);
+  };
+
+  const openChangeName = () => {
+    setNameInput(userName);
+    setShowNameModal(true);
+  };
 
   const sendMessage = async () => {
     if (!input.trim()) return;
@@ -49,7 +83,7 @@ export default function App() {
       const data = await res.json();
       setMessages((prev) => [...prev, { sender: 'ai', text: data.reply }]);
     } catch {
-      setMessages((prev) => [...prev, { sender: 'ai', text: 'Error: Backend server (port 8000) se connection nahi ho paya.' }]);
+      setMessages((prev) => [...prev, { sender: 'ai', text: 'Error: Backend server se connection nahi ho paya.' }]);
     }
     setChatLoading(false);
   };
@@ -65,7 +99,7 @@ export default function App() {
       const data = await res.json();
       setPdfResult(data);
     } catch {
-      alert('PDF upload failed. Check backend terminal.');
+      alert('PDF upload failed. Check backend server.');
     }
     setPdfLoading(false);
   };
@@ -98,7 +132,7 @@ export default function App() {
       const data = await res.json();
       setCsvResult(data);
     } catch {
-      alert('CSV upload failed. Check backend terminal.');
+      alert('CSV upload failed. Check backend server.');
     }
     setCsvLoading(false);
   };
@@ -117,12 +151,38 @@ export default function App() {
     : 1;
 
   return (
-    <div style={{ display: 'flex', minHeight: '100vh', backgroundColor: '#0b0f19', color: '#f8fafc', fontFamily: 'sans-serif' }}>
+    <div style={{ display: 'flex', flexWrap: 'wrap', minHeight: '100vh', backgroundColor: '#0b0f19', color: '#f8fafc', fontFamily: 'sans-serif' }}>
+      {/* Dynamic User Name Modal */}
+      {showNameModal && (
+        <div style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.8)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '16px' }}>
+          <div style={{ backgroundColor: '#111827', border: '1px solid #374151', borderRadius: '14px', padding: '28px', width: '100%', maxWidth: '400px', textAlign: 'center' }}>
+            <div style={{ fontSize: '32px', marginBottom: '8px' }}>🚀</div>
+            <h2 style={{ fontSize: '20px', fontWeight: 'bold', color: '#f8fafc', marginBottom: '6px' }}>Welcome to AI Workspace</h2>
+            <p style={{ fontSize: '13px', color: '#9ca3af', marginBottom: '18px' }}>Apna naam likhein taaki aapka personal AI workspace set ho sake:</p>
+            <input
+              type="text"
+              value={nameInput}
+              onChange={(e) => setNameInput(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && handleSaveName()}
+              placeholder="Enter your name..."
+              autoFocus
+              style={{ width: '100%', boxSizing: 'border-box', padding: '12px', borderRadius: '8px', border: '1px solid #4f46e5', backgroundColor: '#0b0f19', color: '#fff', fontSize: '15px', marginBottom: '14px' }}
+            />
+            <button
+              onClick={handleSaveName}
+              style={{ width: '100%', padding: '12px', borderRadius: '8px', border: 'none', backgroundColor: '#4f46e5', color: '#fff', fontWeight: '600', fontSize: '15px', cursor: 'pointer' }}
+            >
+              Start Workspace
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Sidebar */}
-      <aside style={{ width: '250px', backgroundColor: '#111827', borderRight: '1px solid #1f2937', padding: '20px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+      <aside style={{ width: '250px', flexShrink: 0, backgroundColor: '#111827', borderRight: '1px solid #1f2937', padding: '20px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
         <div>
           <h2 style={{ fontSize: '18px', fontWeight: 'bold', color: '#818cf8', marginBottom: '4px' }}>My AI Workspace</h2>
-          <p style={{ fontSize: '12px', color: '#9ca3af', marginBottom: '24px' }}>Full-Stack Platform</p>
+          <p style={{ fontSize: '12px', color: '#9ca3af', marginBottom: '24px' }}>Full-Stack AI Platform</p>
           <nav style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
             {navItems.map((item) => (
               <button
@@ -133,7 +193,10 @@ export default function App() {
                   padding: '10px 14px',
                   borderRadius: '8px',
                   border: 'none',
-                  cursor: 'pointer', display: 'flex', justifyContent: 'space-between', alignItems: 'center',
+                  cursor: 'pointer',
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
                   backgroundColor: activeTab === item.id ? '#4f46e5' : 'transparent',
                   color: activeTab === item.id ? '#fff' : '#cbd5e1',
                   fontWeight: activeTab === item.id ? '600' : '400',
@@ -144,19 +207,28 @@ export default function App() {
             ))}
           </nav>
         </div>
-        <div style={{ borderTop: '1px solid #1f2937', paddingTop: '14px' }}>
-          <div style={{ fontSize: '14px', fontWeight: '600' }}>Hemant Sharma</div>
-          <div style={{ fontSize: '12px', color: '#34d399' }}>● Gemini AI Connected</div>
+
+        <div style={{ borderTop: '1px solid #1f2937', paddingTop: '14px', marginTop: '20px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div style={{ fontSize: '14px', fontWeight: '600' }}>{userName || 'Guest User'}</div>
+            <button
+              onClick={openChangeName}
+              style={{ fontSize: '11px', padding: '3px 8px', borderRadius: '6px', border: '1px solid #374151', backgroundColor: '#1f2937', color: '#cbd5e1', cursor: 'pointer' }}
+            >
+              Change
+            </button>
+          </div>
+          <div style={{ fontSize: '12px', color: '#34d399', marginTop: '4px' }}>● Gemini AI Connected</div>
         </div>
       </aside>
 
       {/* Main Content */}
-      <main style={{ flex: 1, padding: '32px', overflowY: 'auto' }}>
+      <main style={{ flex: 1, minWidth: '300px', padding: '24px', overflowY: 'auto' }}>
         {activeTab === 'overview' && (
           <div>
-            <h1 style={{ fontSize: '26px', fontWeight: 'bold', marginBottom: '8px' }}>Welcome back, Hemant</h1>
+            <h1 style={{ fontSize: '26px', fontWeight: 'bold', marginBottom: '8px' }}>Welcome back, {userName || 'User'}</h1>
             <p style={{ color: '#9ca3af', marginBottom: '24px' }}>Aapka React Frontend, Python FastAPI Backend, aur Gemini AI ab poori tarah live connected hain.</p>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '16px', marginBottom: '24px' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '16px', marginBottom: '24px' }}>
               <div style={{ backgroundColor: '#111827', padding: '20px', borderRadius: '12px', border: '1px solid #1f2937' }}>
                 <div style={{ fontSize: '12px', color: '#9ca3af' }}>ACTIVE MODULES</div>
                 <div style={{ fontSize: '28px', fontWeight: 'bold', marginTop: '6px' }}>6</div>
@@ -167,7 +239,7 @@ export default function App() {
               </div>
               <div style={{ backgroundColor: '#111827', padding: '20px', borderRadius: '12px', border: '1px solid #1f2937' }}>
                 <div style={{ fontSize: '12px', color: '#9ca3af' }}>PROJECT STATUS</div>
-                <div style={{ fontSize: '24px', fontWeight: 'bold', color: '#34d399', marginTop: '6px' }}>Phase 4 AI Live</div>
+                <div style={{ fontSize: '24px', fontWeight: 'bold', color: '#34d399', marginTop: '6px' }}>App Ready</div>
               </div>
             </div>
           </div>
@@ -259,9 +331,18 @@ export default function App() {
               <div
                 key={t.id}
                 onClick={() => setTasks(tasks.map((item) => (item.id === t.id ? { ...item, done: !item.done } : item)))}
-                style={{ padding: '12px', backgroundColor: '#111827', border: '1px solid #1f2937', borderRadius: '8px', marginBottom: '8px', cursor: 'pointer', textDecoration: t.done ? 'line-through' : 'none', color: t.done ? '#6b7280' : '#f8fafc' }}
+                style={{ padding: '12px', backgroundColor: '#111827', border: '1px solid #1f2937', borderRadius: '8px', marginBottom: '8px', cursor: 'pointer', display: 'flex', justifyContent: 'space-between', alignItems: 'center', textDecoration: t.done ? 'line-through' : 'none', color: t.done ? '#6b7280' : '#f8fafc' }}
               >
-                <span>{t.done ? '✅ ' : '⬜ '} {t.title}</span><button onClick={(e)=>{e.stopPropagation();setTasks(tasks.filter((item)=>item.id!==t.id));}} style={{backgroundColor:"#ef4444",color:"white",border:"none",borderRadius:"6px",padding:"4px 10px",cursor:"pointer",fontSize:"12px"}}>Delete</button>
+                <span>{t.done ? '✅ ' : '⬜ '} {t.title}</span>
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setTasks(tasks.filter((item) => item.id !== t.id));
+                  }}
+                  style={{ backgroundColor: '#ef4444', color: 'white', border: 'none', borderRadius: '6px', padding: '4px 10px', cursor: 'pointer', fontSize: '12px' }}
+                >
+                  Delete
+                </button>
               </div>
             ))}
           </div>
@@ -275,7 +356,7 @@ export default function App() {
               value={codeInput}
               onChange={(e) => setCodeInput(e.target.value)}
               placeholder="Apna Python, C++, ya SQL code yahan paste karein..."
-              style={{ width: '100%', padding: '12px', borderRadius: '8px', border: '1px solid #374151', backgroundColor: '#111827', color: '#fff', fontFamily: 'monospace', marginBottom: '12px' }}
+              style={{ width: '100%', boxSizing: 'border-box', padding: '12px', borderRadius: '8px', border: '1px solid #374151', backgroundColor: '#111827', color: '#fff', fontFamily: 'monospace', marginBottom: '12px' }}
             />
             <button onClick={analyzeCode} style={{ padding: '10px 20px', borderRadius: '8px', border: 'none', backgroundColor: '#4f46e5', color: '#fff', fontWeight: '600', cursor: 'pointer' }}>
               {codeLoading ? 'Analyzing...' : 'Analyze Code'}
@@ -297,14 +378,12 @@ export default function App() {
 
             {csvResult && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-                {/* Dataset Overview Bar */}
-                <div style={{ backgroundColor: '#111827', border: '1px solid #1f2937', borderRadius: '12px', padding: '16px', display: 'flex', gap: '24px' }}>
+                <div style={{ backgroundColor: '#111827', border: '1px solid #1f2937', borderRadius: '12px', padding: '16px', display: 'flex', flexWrap: 'wrap', gap: '24px' }}>
                   <div><span style={{ color: '#9ca3af', fontSize: '12px' }}>FILE</span><div style={{ fontWeight: 'bold' }}>{csvResult.filename}</div></div>
                   <div><span style={{ color: '#9ca3af', fontSize: '12px' }}>TOTAL ROWS</span><div style={{ fontWeight: 'bold', color: '#34d399' }}>{csvResult.rows}</div></div>
                   <div><span style={{ color: '#9ca3af', fontSize: '12px' }}>COLUMNS</span><div style={{ fontWeight: 'bold', color: '#818cf8' }}>{csvResult.columns}</div></div>
                 </div>
 
-                {/* Gemini AI Insights Card */}
                 {csvResult.ai_insight && (
                   <div style={{ backgroundColor: '#111827', border: '1px solid #312e81', borderRadius: '12px', padding: '20px' }}>
                     <h3 style={{ fontSize: '16px', fontWeight: 'bold', color: '#818cf8', marginBottom: '10px' }}>✨ Gemini AI Dataset Insights</h3>
@@ -312,7 +391,6 @@ export default function App() {
                   </div>
                 )}
 
-                {/* Visual Bar Chart */}
                 {csvResult.chart_data && csvResult.chart_data.length > 0 && (
                   <div style={{ backgroundColor: '#111827', border: '1px solid #1f2937', borderRadius: '12px', padding: '20px' }}>
                     <h3 style={{ fontSize: '16px', fontWeight: 'bold', marginBottom: '16px' }}>📊 Visual Data Distribution</h3>
@@ -333,7 +411,6 @@ export default function App() {
                   </div>
                 )}
 
-                {/* Summary Statistics Table */}
                 {csvResult.stats && csvResult.stats.length > 0 && (
                   <div style={{ backgroundColor: '#111827', border: '1px solid #1f2937', borderRadius: '12px', padding: '20px', overflowX: 'auto' }}>
                     <h3 style={{ fontSize: '16px', fontWeight: 'bold', marginBottom: '12px' }}>📈 Column Summary Statistics</h3>
@@ -361,7 +438,6 @@ export default function App() {
                   </div>
                 )}
 
-                {/* Sample Rows Table */}
                 <div style={{ backgroundColor: '#111827', border: '1px solid #1f2937', borderRadius: '12px', padding: '20px', overflowX: 'auto' }}>
                   <h3 style={{ fontSize: '16px', fontWeight: 'bold', marginBottom: '12px' }}>🗂️ Dataset Preview (First 5 Rows)</h3>
                   <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
