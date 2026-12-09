@@ -62,11 +62,12 @@ async def upload_pdf(file: UploadFile = File(...)):
         extracted_text += (page.extract_text() or "") + "\n"
 
     if not extracted_text.strip():
-        return {
-            "filename": file.filename,
-            "pages": num_pages,
-            "preview": "Is PDF mein selectable text nahi mila (ye scanned image PDF ho sakti hai)."
-        }
+        try:
+            ocr_prompt = "This is a scanned or image-based PDF. Extract all text, tables, and diagram details accurately, and provide a comprehensive, well-structured, and detailed explanation organized into:\n1. Document Overview and Core Purpose\n2. Detailed Section-by-Section Explanation\n3. Key Takeaways and Important Points"
+            res = client.models.generate_content(model=MODEL_ID, contents=[genai.types.Part.from_bytes(data=contents, mime_type="application/pdf"), ocr_prompt])
+            return {"filename": file.filename, "pages": num_pages, "preview": res.text}
+        except Exception as e:
+            return {"filename": file.filename, "pages": num_pages, "preview": f"Scanned PDF OCR Error: {str(e)}"}
 
     try:
         prompt = f"Provide a comprehensive, well-structured, and detailed explanation of this PDF document. Organize your response clearly with:\n1. Document Overview and Core Purpose\n2. Detailed Section-by-Section Explanation (cover all main topics, definitions, and processes in depth)\n3. Key Takeaways and Actionable Points\n\nPDF Content:\n{extracted_text[:24000]}"
