@@ -229,7 +229,7 @@ export default function App() {
         {activeTab === 'overview' && (
           <div>
             <h1 style={{ fontSize: '26px', fontWeight: 'bold', marginBottom: '8px' }}>Welcome back, {userName || 'User'}</h1>
-            <p style={{ color: '#9ca3af', marginBottom: '24px' }}>Aapka React Frontend, Python FastAPI Backend, aur Gemini AI ab poori tarah live connected hain.</p>
+            <p style={{ color: '#9ca3af', marginBottom: '24px' }}>Your personal AI command center is ready for smart workflows, coding, and productivity.</p>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '16px', marginBottom: '24px' }}>
               <div style={{ backgroundColor: '#111827', padding: '20px', borderRadius: '12px', border: '1px solid #1f2937' }}>
                 <div style={{ fontSize: '12px', color: '#9ca3af' }}>ACTIVE MODULES</div>
