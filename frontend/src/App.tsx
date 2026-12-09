@@ -150,12 +150,10 @@ export default function App() {
     ? Math.max(...csvResult.chart_data.map((d: any) => Number(d.value) || 0), 1)
     : 1;
 
-  return (
-    <div style={{ display: 'flex', flexWrap: 'wrap', minHeight: '100vh', backgroundColor: '#0b0f19', color: '#f8fafc', fontFamily: 'sans-serif' }}>
-      {/* Dynamic User Name Modal */}
-      {showNameModal && (
-        <div style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.8)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '16px' }}>
-          <div style={{ backgroundColor: '#111827', border: '1px solid #374151', borderRadius: '14px', padding: '28px', width: '100%', maxWidth: '400px', textAlign: 'center' }}>
+  if (showNameModal) {
+    return (
+      <div style={{ minHeight: '100vh', width: '100%', backgroundColor: '#0b0f19', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px', fontFamily: 'system-ui, sans-serif' }}>
+        <div style={{ backgroundColor: '#111827', border: '1px solid #374151', borderRadius: '14px', padding: '28px', width: '100%', maxWidth: '400px', textAlign: 'center' }}>
             <div style={{ fontSize: '32px', marginBottom: '8px' }}>🚀</div>
             <h2 style={{ fontSize: '20px', fontWeight: 'bold', color: '#f8fafc', marginBottom: '6px' }}>Welcome to AI Workspace</h2>
             <p style={{ fontSize: '13px', color: '#9ca3af', marginBottom: '18px' }}>Apna naam likhein taaki aapka personal AI workspace set ho sake:</p>
@@ -175,9 +173,13 @@ export default function App() {
               Start Workspace
             </button>
           </div>
-        </div>
-      )}
+      </div>
+    );
+  }
 
+  return (
+    <div style={{ display: 'flex', flexWrap: 'wrap', minHeight: '100vh', backgroundColor: '#0b0f19', color: '#f8fafc', fontFamily: 'sans-serif' }}>
+      {/* Dynamic User Name Modal */}
       {/* Sidebar */}
       <aside style={{ width: '250px', flexShrink: 0, backgroundColor: '#111827', borderRight: '1px solid #1f2937', padding: '20px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
         <div>
