@@ -1,3 +1,4 @@
+import json, urllib.request, urllib.error
 from fastapi import FastAPI, UploadFile, File
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
@@ -30,6 +31,10 @@ app.add_middleware(
 class ChatRequest(BaseModel):
     message: str
     mode: str = "chat"
+    provider: str = "default"
+    api_key: str = ""
+    model_name: str = ""
+    base_url: str = ""
 
 @app.get("/")
 def home():
@@ -43,6 +48,60 @@ def chat_endpoint(req: ChatRequest):
     else:
         prompt = f"You are a helpful AI Workspace Assistant CRITICAL LANGUAGE RULE: Match the exact language of the user message. If the user writes in English, reply 100% in clear, professional English with zero Hindi/Hinglish words. Reply in Hinglish ONLY if the user message itself is written in Hinglish.\n\n{text}"
 
+    if req.provider != "default":
+        key = req.api_key.strip()
+        if not key:
+            return {"reply": "Please enter your API key in the sidebar first."}
+        try:
+            if req.provider == "claude":
+                mdl = req.model_name.strip() or "claude-3-5-sonnet-latest"
+                payload = json.dumps({
+                    "model": mdl,
+                    "max_tokens": 1500,
+                    "messages": [{"role": "user", "content": prompt}],
+                }).encode("utf-8")
+                request = urllib.request.Request(
+                    "https://api.anthropic.com/v1/messages",
+                    data=payload,
+                    headers={
+                        "x-api-key": key,
+                        "anthropic-version": "2023-06-01",
+                        "content-type": "application/json",
+                    },
+                )
+                with urllib.request.urlopen(request, timeout=45) as resp:
+                    data = json.loads(resp.read().decode("utf-8"))
+                    return {"reply": data["content"][0]["text"]}
+            else:
+                urls = {
+                    "openai": ("https://api.openai.com/v1/chat/completions", "gpt-4o-mini"),
+                    "groq": ("https://api.groq.com/openai/v1/chat/completions", "llama-3.3-70b-versatile"),
+                    "openrouter": ("https://openrouter.ai/api/v1/chat/completions", "openai/gpt-4o-mini"),
+                }
+                default_url, default_mdl = urls.get(req.provider, ("", "gpt-4o-mini"))
+                endpoint = req.base_url.strip() or default_url
+                if not endpoint:
+                    return {"reply": "Please enter a valid Custom API Endpoint URL in the sidebar."}
+                mdl = req.model_name.strip() or default_mdl
+                payload = json.dumps({
+                    "model": mdl,
+                    "messages": [{"role": "user", "content": prompt}],
+                }).encode("utf-8")
+                request = urllib.request.Request(
+                    endpoint,
+                    data=payload,
+                    headers={
+                        "Authorization": f"Bearer {key}",
+                        "Content-Type": "application/json",
+                    },
+                )
+                with urllib.request.urlopen(request, timeout=45) as resp:
+                    data = json.loads(resp.read().decode("utf-8"))
+                    return {"reply": data["choices"][0]["message"]["content"]}
+        except urllib.error.HTTPError as e:
+            return {"reply": f"API Error ({e.code}): {e.read().decode('utf-8', errors='ignore')}"}
+        except Exception as e:
+            return {"reply": f"Custom API Error: {str(e)}"}
     try:
         response = client.models.generate_content(
             model=MODEL_ID,

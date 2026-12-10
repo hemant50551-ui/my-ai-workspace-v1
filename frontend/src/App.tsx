@@ -23,6 +23,10 @@ export default function App() {
   const [chatLoading, setChatLoading] = useState(false);
 
   // PDF state
+  const [aiProvider, setAiProvider] = useState(() => localStorage.getItem('ai_provider') || 'default');
+  const [customApiKey, setCustomApiKey] = useState(() => localStorage.getItem('custom_api_key') || '');
+  const [customModel, setCustomModel] = useState(() => localStorage.getItem('custom_model') || '');
+  const [customBaseUrl, setCustomBaseUrl] = useState(() => localStorage.getItem('custom_base_url') || '');
   const [copiedKey, setCopiedKey] = useState(""); const copyText = (k: string, txt: string) => { navigator.clipboard.writeText(txt); setCopiedKey(k); setTimeout(() => setCopiedKey(""), 1800); };
   const [pdfResult, setPdfResult] = useState<any>(null);
   const [pdfLoading, setPdfLoading] = useState(false);
@@ -36,7 +40,7 @@ export default function App() {
   const [csvQ, setCsvQ] = useState('');
   const [csvAns, setCsvAns] = useState('');
   const [csvAsking, setCsvAsking] = useState(false);
-  const askCsv = async (qText: string) => { if (!qText.trim() || !csvResult) return; setCsvAsking(true); setCsvQ(qText); try { const r = await fetch(`${API_BASE}/api/chat`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: 'You are a Data Scientist analyzing this uploaded CSV dataset. Reply 100% in English if the User Request is in English, and in Hinglish ONLY if the User Request is in Hinglish. Context: ' + (csvResult.dataset_context || JSON.stringify(csvResult.stats)) + '\n\nUser Request: ' + qText, mode: 'analytics' }) }); const d = await r.json(); setCsvAns(d.reply || 'No response'); } catch { setCsvAns('Error querying dataset.'); } setCsvAsking(false); };
+  const askCsv = async (qText: string) => { if (!qText.trim() || !csvResult) return; setCsvAsking(true); setCsvQ(qText); try { const r = await fetch(`${API_BASE}/api/chat`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ provider: aiProvider, api_key: customApiKey, model_name: customModel, base_url: customBaseUrl, message: 'You are a Data Scientist analyzing this uploaded CSV dataset. Reply 100% in English if the User Request is in English, and in Hinglish ONLY if the User Request is in Hinglish. Context: ' + (csvResult.dataset_context || JSON.stringify(csvResult.stats)) + '\n\nUser Request: ' + qText, mode: 'analytics' }) }); const d = await r.json(); setCsvAns(d.reply || 'No response'); } catch { setCsvAns('Error querying dataset.'); } setCsvAsking(false); };
   const [csvResult, setCsvResult] = useState<any>(null);
   const [csvLoading, setCsvLoading] = useState(false);
 
@@ -83,7 +87,7 @@ export default function App() {
       const res = await fetch(`${API_BASE}/api/chat`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: userMsg, mode: 'chat' }),
+        body: JSON.stringify({ provider: aiProvider, api_key: customApiKey, model_name: customModel, base_url: customBaseUrl, message: userMsg, mode: 'chat' }),
       });
       const data = await res.json();
       setMessages((prev) => [...prev, { sender: 'ai', text: data.reply }]);
@@ -116,7 +120,7 @@ export default function App() {
       const res = await fetch(`${API_BASE}/api/chat`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: codeInput, mode: 'code' }),
+        body: JSON.stringify({ provider: aiProvider, api_key: customApiKey, model_name: customModel, base_url: customBaseUrl, message: codeInput, mode: 'code' }),
       });
       const data = await res.json();
       setCodeReply(data.reply);
@@ -226,6 +230,51 @@ export default function App() {
             </button>
           </div>
           <div style={{ fontSize: '12px', color: '#34d399', marginTop: '4px' }}>● Gemini AI Connected</div><details style={{marginTop:'12px',backgroundColor:'#111827',borderRadius:'10px',border:'1px solid #374151',padding:'9px 12px',cursor:'pointer'}}><summary style={{fontSize:'12px',fontWeight:'600',color:'#818cf8',display:'flex',alignItems:'center',justifyContent:'space-between'}}><span>⬇️ Download Apps</span><span style={{fontSize:'10px',color:'#9ca3af'}}>▼</span></summary><div style={{marginTop:'10px',display:'flex',flexDirection:'column',gap:'7px'}}><a href="https://drive.google.com/uc?export=download&id=1BJR2viKvqTB_iNdm_mi_YpwDvqGd7leq" target="_blank" rel="noreferrer" style={{display:'block',textAlign:'center',padding:'8px 10px',borderRadius:'7px',backgroundColor:'#4f46e5',color:'#ffffff',textDecoration:'none',fontSize:'12px',fontWeight:'600'}}>🪟 Windows (.exe)</a><a href="https://drive.google.com/uc?export=download&id=12xN0W3XbSLhWH5DgMPWmNHQvFk_z28FX" target="_blank" rel="noreferrer" style={{display:'block',textAlign:'center',padding:'8px 10px',borderRadius:'7px',backgroundColor:'#1f2937',color:'#f3f4f6',textDecoration:'none',fontSize:'12px',fontWeight:'600',border:'1px solid #374151'}}>📱 Android (.apk)</a></div></details>
+<div style={{marginTop:'8px',backgroundColor:'#111827',borderRadius:'10px',border:'1px solid #374151',padding:'9px 12px'}}>
+  <div style={{fontSize:'11px',fontWeight:'600',color:'#9ca3af',marginBottom:'6px',display:'flex',justifyContent:'space-between'}}>
+    <span>AI API (BYOK)</span>
+    <span style={{color: aiProvider === 'default' ? '#34d399' : '#f59e0b'}}>{aiProvider === 'default' ? 'Built-in' : aiProvider.toUpperCase()}</span>
+  </div>
+  <select
+    value={aiProvider}
+    onChange={(e) => { setAiProvider(e.target.value); localStorage.setItem('ai_provider', e.target.value); }}
+    style={{width:'100%',padding:'6px 8px',fontSize:'12px',borderRadius:'6px',border:'1px solid #334155',backgroundColor:'#1e293b',color:'#f3f4f6',outline:'none'}}
+  >
+    <option value="default">Default (Built-in Gemini)</option>
+    <option value="openai">OpenAI (GPT)</option>
+    <option value="claude">Anthropic (Claude)</option>
+    <option value="groq">Groq (Llama / Mixtral)</option>
+    <option value="openrouter">OpenRouter</option>
+    <option value="custom">Custom Endpoint (Any API)</option>
+  </select>
+  {aiProvider !== 'default' && (
+    <>
+      <input
+        type="password"
+        placeholder="Paste API Key (sk-...)"
+        value={customApiKey}
+        onChange={(e) => { setCustomApiKey(e.target.value); localStorage.setItem('custom_api_key', e.target.value); }}
+        style={{marginTop:'6px',width:'100%',boxSizing:'border-box',padding:'6px 8px',fontSize:'11.5px',borderRadius:'6px',border:'1px solid #475569',backgroundColor:'#0f172a',color:'#f8fafc',outline:'none'}}
+      />
+      <input
+        type="text"
+        placeholder="Model (optional, e.g. gpt-4o)"
+        value={customModel}
+        onChange={(e) => { setCustomModel(e.target.value); localStorage.setItem('custom_model', e.target.value); }}
+        style={{marginTop:'6px',width:'100%',boxSizing:'border-box',padding:'6px 8px',fontSize:'11.5px',borderRadius:'6px',border:'1px solid #475569',backgroundColor:'#0f172a',color:'#f8fafc',outline:'none'}}
+      />
+      {aiProvider === 'custom' && (
+        <input
+          type="text"
+          placeholder="Base URL (https://.../v1/chat/completions)"
+          value={customBaseUrl}
+          onChange={(e) => { setCustomBaseUrl(e.target.value); localStorage.setItem('custom_base_url', e.target.value); }}
+          style={{marginTop:'6px',width:'100%',boxSizing:'border-box',padding:'6px 8px',fontSize:'11.5px',borderRadius:'6px',border:'1px solid #475569',backgroundColor:'#0f172a',color:'#f8fafc',outline:'none'}}
+        />
+      )}
+    </>
+  )}
+</div>
 <details style={{marginTop:'8px',backgroundColor:'#111827',borderRadius:'10px',border:'1px solid #374151',padding:'9px 12px',cursor:'pointer'}}>
   <summary style={{fontSize:'12px',fontWeight:'600',color:'#818cf8',display:'flex',alignItems:'center',justifyContent:'space-between'}}>
     <span>System Architecture</span><span style={{fontSize:'10px',color:'#9ca3af'}}>▾</span>
